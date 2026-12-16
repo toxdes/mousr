@@ -41,11 +41,11 @@ artifacts = ["archive"]
 
 [repositories.apt]
 from = "bucket"
-history = "bucket"
+history = "github"
 
 [repositories.rpm]
 from = "bucket"
-history = "bucket"
+history = "github"
 
 [packages.mousr.aur.source]
 recipe = "PKGBUILD.source"

@@ -153,8 +153,8 @@ Store the publication credentials in the `ci-approval` environment: `AWS_ACCESS_
 `AWS_ENDPOINT_URL`, `AWS_BUCKET`, `RPM_GPG_PRIVATE_KEY`, `RPM_GPG_KEY_ID`,
 `RPM_GPG_PASSPHRASE`, `APT_GPG_PRIVATE_KEY`, `APT_GPG_KEY_ID`,
 `APT_GPG_PASSPHRASE`, `AUR_SSH_PRIVATE_KEY`, `GIT_GPG_PRIVATE_KEY`,
-`GIT_GPG_KEY_ID`, and `GIT_GPG_PASSPHRASE`. APT and RPM keep earlier versions in the bucket until
-the GitHub backfill has been verified.
+`GIT_GPG_KEY_ID`, and `GIT_GPG_PASSPHRASE`. APT and RPM keep current packages in the bucket
+and use GitHub release assets for older versions.
 
 ## Checks
 
