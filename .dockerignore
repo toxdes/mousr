@@ -1,5 +1,4 @@
 .git
-.gitmodules
 dist
 target
 Dockerfile

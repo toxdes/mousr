@@ -1,5 +1,6 @@
 /target/
 /.worktrees/
+/artifacts/
 dist/
 *.profraw
-.worktrees/
+__pycache__/
