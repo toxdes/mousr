@@ -116,6 +116,46 @@ Downstream users of the library need these changes from v0.1.9:
   for the previous behavior or `ScrollTarget::FocusedWindow` for cursor
   relocation. `Scroll::default()` retains pointer targeting.
 
+## Releases
+
+Packaging uses the [yesb](https://github.com/toxdes/yesb) version pinned in
+`release.toml`. `yesb build` packages the binaries in `artifacts/`; build both
+Linux architectures first, then package and lint:
+
+```sh
+docker buildx build --platform linux/amd64,linux/arm64 \
+    --target downloads \
+    --build-arg VERSION="$(cat VERSION)" \
+    --build-arg GIT_SHA="$(git rev-parse --short=8 HEAD)" \
+    --output type=local,dest=artifacts,platform-split=true .
+mkdir -p artifacts
+install -m 0755 artifacts/linux_amd64/mousr artifacts/mousr-amd64
+install -m 0755 artifacts/linux_arm64/mousr artifacts/mousr-arm64
+rm -rf artifacts/linux_amd64 artifacts/linux_arm64
+
+uvx yesb@0.3.2 check
+uvx yesb@0.3.2 build
+uvx yesb@0.3.2 lint
+```
+
+For signed local packages, pass `--env "$RPM_ENV"` before `build` and `lint`.
+Test each repository with its own signing key using
+`uvx yesb@0.3.2 --env "$APT_ENV" serve apt` and
+`uvx yesb@0.3.2 --env "$RPM_ENV" serve rpm`.
+
+The [release workflow](.github/workflows/release.yml) runs on pushed stable
+`vX.Y.Z` tags whose commit is on `main` and whose `VERSION` matches the tag. It
+compiles binaries without secrets, then packages, signs, and publishes from the
+`ci-approval` environment. Running the workflow manually validates the selected
+ref and builds unsigned packages without publishing.
+
+Store the publication credentials in the `ci-approval` environment: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
+`AWS_ENDPOINT_URL`, `AWS_BUCKET`, `RPM_GPG_PRIVATE_KEY`, `RPM_GPG_KEY_ID`,
+`RPM_GPG_PASSPHRASE`, `APT_GPG_PRIVATE_KEY`, `APT_GPG_KEY_ID`,
+`APT_GPG_PASSPHRASE`, `AUR_SSH_PRIVATE_KEY`, `GIT_GPG_PRIVATE_KEY`,
+`GIT_GPG_KEY_ID`, and `GIT_GPG_PASSPHRASE`. APT and RPM keep earlier versions in the bucket until
+the GitHub backfill has been verified.
+
 ## Checks
 
 Run all checks before committing:
@@ -126,6 +166,7 @@ cargo clippy --all-targets -- -D warnings
 cargo test --all-targets
 cargo test --no-default-features
 cargo build --release
+python3 -m unittest discover -s .github/scripts
 ```
 
 ## Contribution notes

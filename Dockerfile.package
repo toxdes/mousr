@@ -1,0 +1,4 @@
+FROM scratch AS mousr
+ARG TARGETARCH
+
+COPY artifacts/mousr-${TARGETARCH} /usr/bin/mousr

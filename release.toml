@@ -1,81 +1,77 @@
+yesb = "0.3.2"
+
 [project]
 id = "mousr"
 name = "Mousr"
 version_file = "VERSION"
-description = "Keyboard-driven mouse control for Wayland"
 homepage = "https://github.com/toxdes/mousr"
 repository = "https://github.com/toxdes/mousr"
 license = "MIT"
+license_file = "LICENSE"
 maintainer = "toxdes <hi@toxdes.com>"
 
 [build]
-dockerfile = "Dockerfile"
+dockerfile = "Dockerfile.package"
 context = "."
-output_dir = "dist"
 platforms = ["linux/amd64", "linux/arm64"]
 
-[build.args]
-BUILD = "release"
-INCLUDE_APPIMAGE = "0"
+[packages.mousr]
+description = "Keyboard-driven mouse control for Wayland"
+long_description = """
+Mousr is low-latency keyboard pointer control for Sway. Wayland protocols
+provide output data, draw overlays, capture keys, inhibit shortcuts, and emit
+pointer events. Only Sway is tested and supported."""
+stage = "mousr"
 
-[artifacts]
-deb = ["*.deb"]
-rpm = ["*.rpm"]
-archive = ["*.tar.gz"]
-
-[package]
-binary = "mousr"
-
-[deb]
-helper_image = "docker.io/toxdes/yesb-apt-helper@sha256:ec2452ba31dcec97924f061352ed84626ee890d3b88f33bddf6eb22fe8eb635f"
-package_name = "mousr"
+[packages.mousr.deb]
 section = "utils"
 priority = "optional"
-architectures = ["amd64", "arm64"]
-depends = [
-  "libwayland-client0",
-  "libxkbcommon0",
-]
+depends = ["libwayland-client0", "libxkbcommon0", "libc6", "libgcc-s1"]
 
-[rpm]
-helper_image = "docker.io/toxdes/yesb-rpm-helper@sha256:ee8caaff1fd1434b1414e09b5fce00572d3199b622f6ba39f73a3934117e221c"
-package_name = "mousr"
+[packages.mousr.rpm]
 release = "1"
-architectures = ["x86_64", "aarch64"]
-requires = [
-  "wayland-libs",
-  "libxkbcommon",
-]
 
-[aur]
-binary_package = "mousr-bin"
-git_package = "mousr-git"
-srcinfo_helper_image = "docker.io/toxdes/yesb-aur-helper@sha256:e0b511b58baf4d1e281b154a50fd15125f886472dc7166a4aa578cb7a40435ea"
-architectures = ["x86_64", "aarch64"]
-depends = [
-  "wayland",
-  "libxkbcommon",
-]
-source_pkgbuild = "PKGBUILD.source"
-git_pkgbuild = "PKGBUILD"
+[packages.mousr.archive]
 
-[hosting]
-public_base_url = "https://packages.toxdes.com"
-apt_prefix = "apt"
-rpm_prefix = "rpm"
-release_prefix = "releases"
-
-[hosting.apt]
-suite = "stable"
-component = "main"
+[bucket]
+url = "https://packages.toxdes.com"
 origin = "toxdes"
 label = "Toxdes"
+artifacts = ["archive"]
 
-[hosting.signing]
-gpg_key_env = "GPG_KEY_ID"
-gpg_passphrase_env = "GPG_PASSPHRASE"
+[repositories.apt]
+from = "bucket"
+history = "bucket"
 
-[hosting.aur]
-host = "aur.archlinux.org"
-ssh_user = "aur"
-maintainer = "toxdes <hi@toxdes.com>"
+[repositories.rpm]
+from = "bucket"
+history = "bucket"
+
+[packages.mousr.aur.source]
+recipe = "PKGBUILD.source"
+
+[packages.mousr.aur.git]
+recipe = "PKGBUILD"
+
+[packages.mousr.aur.bin]
+from = "bucket"
+depends = ["wayland", "libxkbcommon"]
+
+[github]
+tag = "v{version}"
+artifacts = ["deb", "rpm", "archive"]
+
+[[lint.overrides]]
+tool = "lintian"
+tag = "no-manual-page"
+reason = "Mousr documents its CLI in CLI_REFERENCE.md; it ships no man page."
+
+[[lint.overrides]]
+tool = "rpmlint"
+tag = "no-manual-page-for-binary"
+reason = "Mousr documents its CLI in CLI_REFERENCE.md; it ships no man page."
+
+[[lint.overrides]]
+tool = "rpmlint"
+tag = "no-documentation"
+reason = "Mousr documents usage in its repository README and CLI reference."
