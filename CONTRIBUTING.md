@@ -133,15 +133,15 @@ install -m 0755 artifacts/linux_amd64/mousr artifacts/mousr-amd64
 install -m 0755 artifacts/linux_arm64/mousr artifacts/mousr-arm64
 rm -rf artifacts/linux_amd64 artifacts/linux_arm64
 
-uvx yesb@0.3.2 check
-uvx yesb@0.3.2 build
-uvx yesb@0.3.2 lint
+uvx yesb@0.3.3 check
+uvx yesb@0.3.3 build
+uvx yesb@0.3.3 lint
 ```
 
 For signed local packages, pass `--env "$RPM_ENV"` before `build` and `lint`.
 Test each repository with its own signing key using
-`uvx yesb@0.3.2 --env "$APT_ENV" serve apt` and
-`uvx yesb@0.3.2 --env "$RPM_ENV" serve rpm`.
+`uvx yesb@0.3.3 --env "$APT_ENV" serve apt` and
+`uvx yesb@0.3.3 --env "$RPM_ENV" serve rpm`.
 
 The [release workflow](.github/workflows/release.yml) runs on pushed stable
 `vX.Y.Z` tags whose commit is on `main` and whose `VERSION` matches the tag. It
